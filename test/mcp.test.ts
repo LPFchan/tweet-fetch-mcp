@@ -28,6 +28,7 @@ describe("2025-era clients", () => {
     for (const tool of body.result.tools) {
       expect(tool.inputSchema.required).toEqual(["tweet_url"]);
       expect(tool.description.length).toBeGreaterThan(20);
+      expect(tool.annotations.readOnlyHint).toBe(true);
     }
   });
 
