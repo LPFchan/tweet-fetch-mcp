@@ -91,6 +91,9 @@ export const TOOL_NAMES = [
   "get_replies",
 ] as const;
 
+// Every tool only looks tweets up. Clients that allow read-only tools need this hint.
+const READ_ONLY = { readOnlyHint: true, openWorldHint: true };
+
 export function buildServer(env: Env): McpServer {
   const server = new McpServer(
     { name: "tweet-fetch", version: "0.1.0" },
@@ -111,6 +114,7 @@ export function buildServer(env: Env): McpServer {
       description:
         "Fetch tweet data from a Twitter/X.com URL using the fxtwitter API. Accepts x.com and twitter.com URLs including /photo/N suffixes. Returns the full v2 conversation response (status, thread, replies, author, cursor). If v2 fails, falls back to the v1 status endpoint: `fallback: \"v1\"` is set and thread and replies are null.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => text(await fetchConversation(env, tweet_url, true)),
   );
@@ -120,6 +124,7 @@ export function buildServer(env: Env): McpServer {
     {
       description: "Extract just the tweet text from a Twitter/X.com URL. Returns the clean text body without metadata.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url, true);
@@ -133,6 +138,7 @@ export function buildServer(env: Env): McpServer {
       description:
         "Extract media URLs and metadata from a Twitter/X.com URL. Returns a list of media objects with type, url, width and height.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url, true);
@@ -147,6 +153,7 @@ export function buildServer(env: Env): McpServer {
       description:
         "Get the author/profile information from a Twitter/X.com tweet URL. Returns screen_name, name, followers, following, description, avatar, banner, joined date, verification status and location.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url, true);
@@ -160,6 +167,7 @@ export function buildServer(env: Env): McpServer {
       description:
         "Get engagement statistics from a Twitter/X.com tweet URL. Returns likes, retweets, replies, bookmarks, quotes and views.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url, true);
@@ -184,6 +192,7 @@ export function buildServer(env: Env): McpServer {
       description:
         "Get the author's self-reply thread from a Twitter/X.com tweet URL. Returns the full unrolled thread (the author's own reply chain, walking all the way to root).",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url);
@@ -196,6 +205,7 @@ export function buildServer(env: Env): McpServer {
     {
       description: "Get replies to a tweet from a Twitter/X.com tweet URL. Returns replies from other users, ranked by likes.",
       inputSchema: z.object({ tweet_url: tweetUrlParam }),
+      annotations: READ_ONLY,
     },
     async ({ tweet_url }) => {
       const data = await fetchConversation(env, tweet_url);
