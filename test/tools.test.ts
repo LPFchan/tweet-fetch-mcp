@@ -3,7 +3,7 @@ import { fetchTimeoutMs } from "../index";
 import { legacy, modern } from "./helpers";
 
 // Tool behavior, with fxtwitter replaced by a stub. These pin down what the
-// Python server did -- the URL it built, the user-agent it sent, the shape of
+// Python server did -- the URL it built, the shape of
 // each tool's answer, and the message each failure produces -- so the port
 // cannot drift from it without a test going red.
 
@@ -82,10 +82,10 @@ describe("fxtwitter request", () => {
     });
   }
 
-  it("sends the Safari user-agent the Python server sent", async () => {
+  it("identifies itself by name in the user-agent", async () => {
     await call("fetch_tweet", "https://x.com/someone/status/1234567890");
     const headers = new Headers(calls[0]!.init?.headers);
-    expect(headers.get("user-agent")).toMatch(/^Mozilla\/5\.0 \(Macintosh; Intel Mac OS X 10_15_7\).*Safari\/605\.1\.15$/);
+    expect(headers.get("user-agent")).toBe("tweet-fetch-mcp/1.0");
   });
 
   it("attaches an abort signal so a hung upstream cannot hang the tool", async () => {
@@ -189,7 +189,7 @@ describe("v1 fallback", () => {
       "https://api.fxtwitter.com/2/conversation/1234567890",
       "https://api.fxtwitter.com/status/1234567890",
     ]);
-    expect(new Headers(calls[1]!.init?.headers).get("user-agent")).toMatch(/Safari/);
+    expect(new Headers(calls[1]!.init?.headers).get("user-agent")).toBe("tweet-fetch-mcp/1.0");
     expect(calls[1]!.init?.signal).toBeInstanceOf(AbortSignal);
   });
 
